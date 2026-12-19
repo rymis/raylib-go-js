@@ -4,12 +4,21 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"runtime"
 
 	"github.com/go-quickjs/go-quickjs"
 	"github.com/go-quickjs/go-quickjs/stdlib"
 )
 
 func main() {
+	os.Exit(run())
+}
+
+func run() int {
+	// Native window and OpenGL operations need to stay on the same thread.
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+
 	verbose := flag.Bool("verbose", false, "Enable verbose logs")
 	_ = verbose
 
@@ -17,14 +26,14 @@ func main() {
 	files := flag.Args()
 
 	if len(files) != 1 {
-		fmt.Fprint(os.Stderr, "Error: no input files\n");
-		os.Exit(1)
+		fmt.Fprintln(os.Stderr, "Error: expected one input file")
+		return 1
 	}
 
 	src, err := os.ReadFile(files[0])
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error: can't read input (%v)\n", err)
-		os.Exit(2)
+		return 2
 	}
 
 	qjs := quickjs.New()
@@ -44,16 +53,19 @@ func main() {
 	})
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error: can't register stdlib (%v)\n", err)
-		os.Exit(2)
+		return 2
 	}
 
 	err = InstallRaylib(qjs)
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "Error: can't register stdlib (%v)\n", err)
-		os.Exit(2)
+		fmt.Fprintf(os.Stderr, "Error: can't register raylib (%v)\n", err)
+		return 2
 	}
 
-	qjs.Set("add", func (a, b int) int { return a + b; })
-	qjs.EvalFile(files[0], string(src))
-
+	qjs.Set("add", func(a, b int) int { return a + b })
+	if _, err := qjs.EvalFile(files[0], string(src)); err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		return 1
+	}
+	return 0
 }
