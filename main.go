@@ -62,10 +62,10 @@ func run() int {
 		return 2
 	}
 
-	qjs.Set("add", func(a, b int) int { return a + b })
 	if _, err := qjs.EvalFile(files[0], string(src)); err != nil {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		return 1
 	}
+
 	return 0
 }
