@@ -1,0 +1,4 @@
+# Material added for the JavaScript port.
+newmtl example_diffuse
+Kd 1.0 1.0 1.0
+map_Kd church_diffuse.png
