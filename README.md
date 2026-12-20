@@ -13,6 +13,9 @@ the `rlgl` and raymath functions. Use
 `go doc -all github.com/gen2brain/raylib-go/raylib` to look up the API. This
 binds package-level exports, not Go receiver methods.
 
+See [examples](examples/README.md) for running the JavaScript ports and
+[TODO.md](TODO.md) for upstream examples blocked by the current bindings.
+
 ### JavaScript argument conventions
 
 - Value structs use Go field names, e.g. `{X: 10, Y: 20}` or `NewVector2(10, 20)`.

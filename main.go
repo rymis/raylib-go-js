@@ -8,6 +8,7 @@ import (
 
 	"github.com/go-quickjs/go-quickjs"
 	"github.com/go-quickjs/go-quickjs/stdlib"
+	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
 func main() {
@@ -61,6 +62,11 @@ func run() int {
 		fmt.Fprintf(os.Stderr, "Error: can't register raylib (%v)\n", err)
 		return 2
 	}
+
+	if (!*verbose) {
+		rl.SetTraceLogLevel(rl.LogWarning)
+	}
+
 
 	if _, err := qjs.EvalFile(files[0], string(src)); err != nil {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
